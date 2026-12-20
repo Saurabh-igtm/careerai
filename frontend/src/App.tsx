@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
 import Quiz from './components/Quiz';
-import ResultDashboard from './components/ResultDashboard';
+import ResultDashboard, { type Prediction } from './components/ResultDashboard';
 import { Loader2 } from 'lucide-react';
 
 type View = 'home' | 'quiz' | 'result';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 function App() {
   const [view, setView] = useState<View>('home');
   const [loading, setLoading] = useState(false);
-  const [predictions, setPredictions] = useState<any[]>([]);
+  const [predictions, setPredictions] = useState<Prediction[]>([]);
 
   const handleStartQuiz = () => {
     setView('quiz');
@@ -19,12 +21,18 @@ function App() {
   const handlePredict = async (scores: Record<string, number>) => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/api/predict', {
+      const response = await fetch(`${API_BASE_URL}/api/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ scores })
       });
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
       const data = await response.json();
+      if (!Array.isArray(data?.predictions)) {
+        throw new Error('Invalid prediction response format');
+      }
       setPredictions(data.predictions);
       setView('result');
     } catch (error) {
@@ -65,7 +73,7 @@ function App() {
           <div className="flex justify-center space-x-6 mt-4">
             <a href="#" className="text-slate-400 hover:text-indigo-600 transition-colors">Privacy Policy</a>
             <a href="#" className="text-slate-400 hover:text-indigo-600 transition-colors">Terms of Service</a>
-            <a href="#" className="text-slate-400 hover:text-indigo-600 transition-colors">Github</a>
+            <a href="https://github.com/Saurabh-igtm/careerai" className="text-slate-400 hover:text-indigo-600 transition-colors">Github</a>
           </div>
         </div>
       </footer>
