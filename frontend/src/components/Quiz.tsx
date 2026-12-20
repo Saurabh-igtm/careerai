@@ -106,7 +106,7 @@ const Quiz: React.FC<QuizProps> = ({ onPredict }) => {
                   min="1"
                   max="10"
                   value={scores[field.id]}
-                  onChange={(e) => handleScoreChange(field.id, parseInt(e.target.value))}
+                  onChange={(e) => handleScoreChange(field.id, parseInt(e.target.value, 10))}
                   className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
                 <div className="flex justify-between text-xs text-slate-400 font-medium uppercase tracking-tighter">
