@@ -41,18 +41,29 @@ const careerProfiles = [
   }
 ];
 
+const toValidScore = (value) => {
+  if (typeof value !== 'number' && typeof value !== 'string') return 0;
+  if (typeof value === 'string' && value.trim() === '') return 0;
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.min(10, Math.max(0, num)) : 0;
+};
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
 app.post('/api/predict', (req, res) => {
-  const { scores } = req.body; // scores is an object { logic: 8, coding: 9, ... }
-  
-  if (!scores) {
-    return res.status(400).json({ error: "Scores are required" });
+  const scores = req.body?.scores; // scores is an object { logic: 8, coding: 9, ... }
+
+  if (!scores || typeof scores !== 'object' || Array.isArray(scores)) {
+    return res.status(400).json({ error: "Scores must be a non-null plain object" });
   }
 
   // Calculate match for each career
   const results = careerProfiles.map(profile => {
     let totalScore = 0;
     profile.skills.forEach(skill => {
-      totalScore += (scores[skill] || 0);
+      totalScore += toValidScore(scores[skill]);
     });
     const matchPercentage = Math.round((totalScore / (profile.skills.length * 10)) * 100);
     return { ...profile, matchPercentage };
